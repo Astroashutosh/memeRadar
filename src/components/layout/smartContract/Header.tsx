@@ -35,6 +35,7 @@ const toggleSubMenu = (menu: string) => {
   const handleDisconnect = async () => {
     await disconnect();
     localStorage.removeItem("wallet_login");
+      window.location.href = "/";
     navigate("/", { replace: true });
   };
 

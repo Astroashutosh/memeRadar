@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useRef } from "react";
+
 import Loader from '../..//utils/Loader';
 import Header from "../../components/layout/user/Header";
 import JoiningSlider from "../../components/dashboard/JoiningSlider";
@@ -25,6 +27,38 @@ function Dashboard() {
 
 // new code of celebration
 
+const audioRef = useRef<HTMLAudioElement>(null);
+
+const celebration = (volume = 0.11) => {
+  if (!window.confetti) return;
+
+  const burst = () => {
+    window.confetti({
+      particleCount: 50,
+      angle: 60,
+      spread: 90,
+      origin: { x: 0 },
+    });
+
+    window.confetti({
+      particleCount: 50,
+      angle: 120,
+      spread: 90,
+      origin: { x: 1 },
+    });
+  };
+
+  if (audioRef.current) {
+    audioRef.current.volume = volume;
+    audioRef.current.play().catch(() => {});
+  }
+
+  setTimeout(burst, 100);
+  setTimeout(burst, 200);
+  setTimeout(burst, 400);
+};
+
+
 useEffect(() => {
 
  
@@ -41,54 +75,13 @@ useEffect(() => {
     });
   };
 
-  const celebration = (volume = 0.11) => {
-    if (!window.confetti) return;
-
-    const burst = () => {
-      window.confetti({
-        particleCount: 50,
-        angle: 60,
-        spread: 90,
-        origin: { x: 0 },
-      });
-
-      window.confetti({
-        particleCount: 50,
-        angle: 120,
-        spread: 90,
-        origin: { x: 1 },
-      });
-    };
-
-
-    const appcheer = document.getElementById("appcheer") as HTMLAudioElement | null;
-    if (appcheer) {
-      appcheer.volume = volume;
-      appcheer.play().catch(() => {});
-    }
-
-    setTimeout(burst, 100);
-    setTimeout(burst, 200);
-    setTimeout(burst, 400);
-    setTimeout(burst, 500);
-    setTimeout(burst, 700);
-  };
-
   loadConfetti().then(() => {
     celebration(); 
 
-    const btn = document.getElementById("celebrateAction");
-
-    if (btn) {
-      btn.addEventListener("click", () => celebration(0.75));
-    }
   });
-
 }, []);
 
 
-
-// const [sponsorData, setSponsorData] = useState(null);
 const [sponsorData, setSponsorData] = useState<{
   sponsor?: string;
   sponsor_id?: string;
@@ -102,31 +95,11 @@ const [sponsorData, setSponsorData] = useState<{
     const [loading, setLoading] = useState(true);
 
 
-  // useEffect(() => {
-  //   const loadUser = async () => {
-  //     if (!wallet || !walletReady) return;
-  //     const data = await getUserData(wallet);
-  //     console.log(data);
-
-  //     if (data) {
-  //       setUserData(data);
-
-  //     }
-  //   };
-
-  //   loadUser();
-
-  //   if (!window.Swiper) return;
-
-
-  // }, [wallet, walletReady]);
-
-
   useEffect(() => {
   const loadUser = async () => {
     if (!wallet || !walletReady) return;
 
-    setLoading(true); // start loader
+    setLoading(true); 
 
     try {
       const data = await getUserData(wallet);
@@ -138,7 +111,7 @@ const [sponsorData, setSponsorData] = useState<{
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false); // stop loader
+      setLoading(false); 
     }
   };
 
@@ -162,15 +135,12 @@ const [sponsorData, setSponsorData] = useState<{
       if (modal) modal.style.display = "none";
     };
 
-    // open modal
     btn?.addEventListener("click", openModal);
 
-    // close modal buttons
     closeBtns.forEach(el => {
       el.addEventListener("click", closeModal);
     });
 
-    // click outside modal close
     modal?.addEventListener("click", (e) => {
       if (e.target === modal) {
         closeModal();
@@ -327,16 +297,9 @@ if (loading) {
                       <div className="col-sm-6  col-6 skstyle"> {nextPackage ? nextPackage.name : "Max Rank Achieved"} </div>
                     </div>
                   </div>
-                  {/* <a href="smart-contract.html" className="upgrade_Btn main-div2 mt-1">
-                    Upgrade Now
-                  </a> */}
-                  {/* <a
-  href="#"
-  className="upgrade_Btn main-div2 mt-1"
-  data-bs-toggle="modal"
-  data-bs-target="#paymentConfirm"
-  onClick={(e) => {
-    e.preventDefault();
+        
+
+{/* <a href="#" className="upgrade_Btn main-div2 mt-1" onClick={(e) => { e.preventDefault();
     if (nextPackage) {
       setSelectedPackage(nextPackage);
     }
@@ -344,19 +307,9 @@ if (loading) {
 >
   Upgrade Now
 </a> */}
-
-<a
-  href="#"
-  className="upgrade_Btn main-div2 mt-1"
-  onClick={(e) => {
-    e.preventDefault();
-    if (nextPackage) {
-      setSelectedPackage(nextPackage);
-    }
-  }}
->
+<Link to="/smartContract" className="upgrade_Btn main-div2 mt-1" >
   Upgrade Now
-</a>
+</Link>
 
 
                 </div>
@@ -528,7 +481,8 @@ if (loading) {
                     Welcome back to MemeRadar, home to the smartest and fastest-growing meme community.
                   </div>
                 </div>
-                <div className="celebratebtn" id="celebrateAction" title="Click to Celebrate">
+  
+                <div className="celebratebtn" id="celebrateAction" title="Click to Celebrate" onClick={() => celebration(0.75)}>
                   <i className="fa-regular fa-face-party" data-string="celebrateAction"></i>
                 </div>
               </div>
@@ -589,7 +543,8 @@ if (loading) {
       {/* <!-- End X Connect --> */}
 
 
-      <audio src="/audio/cheers.mp3" id="appcheer"></audio>
+      {/* <audio src="/audio/cheers.mp3" id="appcheer"></audio> */}
+      <audio ref={audioRef} src={`${import.meta.env.BASE_URL}audio/cheers.mp3`} />
 
       <Footer />
       {/* <!-- Alert Pop Management --> */}
